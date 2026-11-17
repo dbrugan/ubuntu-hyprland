@@ -54,7 +54,6 @@ while the system we aim to is ubuntu, it isn't the regular ubuntu installed with
 - Ubuntu 26.04 LTS
 - btrfs as the root filesystem
 - Secure Boot disabled
-- no existing GNOME or KDE desktop installed
 - not running as root
 
 The target system is a minimal tty install created with debootstrap, using
