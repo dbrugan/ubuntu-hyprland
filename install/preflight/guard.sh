@@ -48,12 +48,6 @@ secure_boot_enabled() {
 
 secure_boot_enabled && abort "Secure Boot disabled"
 
-# Must not have Gnome or KDE already installed
-if dpkg -s gnome-shell 2>/dev/null | grep -q 'Status: install ok installed' ||
-   dpkg -s plasma-desktop 2>/dev/null | grep -q 'Status: install ok installed'; then
-  abort "No existing desktop environment"
-fi
-
 # Must have btrfs root filesystem
 [[ $(findmnt -n -o FSTYPE /) = "btrfs" ]] || abort "Btrfs root filesystem"
 
