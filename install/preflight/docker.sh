@@ -15,8 +15,10 @@ if [[ -n ${UBUNTU_ONLINE_INSTALL:-} ]]; then
       sudo tee "$DOCKER_KEYRING" >/dev/null
   fi
 
-  fingerprint=$(gpg -n -q --import --import-options import-show "$DOCKER_KEYRING" 2>/dev/null |
-    awk '/^pub/ { getline; gsub(/^ +| +$/, "") ; print; exit }')
+  # --show-keys imports nothing and does not need an existing ~/.gnupg, unlike
+  # "gpg -n --import", which refuses to create a missing homedir.
+  fingerprint=$(gpg --show-keys --with-colons --with-fingerprint "$DOCKER_KEYRING" 2>/dev/null |
+    awk -F: '$1 == "fpr" { print $10; exit }')
 
   if [[ $fingerprint != "$DOCKER_FINGERPRINT" ]]; then
     echo "Error: Docker signing key fingerprint mismatch." >&2
