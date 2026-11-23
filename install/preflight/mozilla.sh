@@ -22,9 +22,11 @@ if [[ -n ${UBUNTU_ONLINE_INSTALL:-} ]]; then
   fi
 
   # Verify the signing key before trusting it. Fail loudly rather than adding a
-  # repository signed by an unexpected key.
-  fingerprint=$(gpg -n -q --import --import-options import-show "$MOZILLA_KEYRING" 2>/dev/null |
-    awk '/^pub/ { getline; gsub(/^ +| +$/, "") ; print; exit }')
+  # repository signed by an unexpected key. --show-keys imports nothing and does
+  # not need an existing ~/.gnupg, unlike "gpg -n --import", which refuses to
+  # create a missing homedir and then prints no fingerprint at all.
+  fingerprint=$(gpg --show-keys --with-colons --with-fingerprint "$MOZILLA_KEYRING" 2>/dev/null |
+    awk -F: '$1 == "fpr" { print $10; exit }')
 
   if [[ $fingerprint != "$MOZILLA_FINGERPRINT" ]]; then
     echo "Error: Mozilla signing key fingerprint mismatch." >&2
