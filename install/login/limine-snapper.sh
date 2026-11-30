@@ -224,7 +224,7 @@ HOOK
       echo "Building UKI for $running"
       cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
       sudo mkdir -p /boot/EFI/Linux
-      ukify build \
+      sudo ukify build \
         --linux="/boot/vmlinuz-$running" \
         --initrd="/boot/initrd.img-$running" \
         --cmdline="$cmdline" \
@@ -232,7 +232,7 @@ HOOK
     fi
 
     # Every installed kernel should have an entry, not just the running one.
-    ubuntu-limine-entries
+    sudo ubuntu-limine-entries
   fi
 fi
 
