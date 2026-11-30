@@ -123,14 +123,14 @@ btrfs-progs
 # --- pacstall ---
 # Pacscripts, installed via install/preflight/pacstall.sh and ub-pkg-pacstall-add.
 # pacstall replaces Arch's yay here.
-quickshell
-gpu-screen-recorder
-gpu-screen-recorder-ui
-gpu-screen-recorder-notification
-hyprland-preview-share-picker
+quickshell-deb
+gpu-screen-recorder-deb
+gpu-screen-recorder-ui-deb
+gpu-screen-recorder-notification-deb
+hyprland-preview-share-picker-deb
 lazydocker-bin
 limine
-limine-snapper-sync
+limine-snapper-sync-deb
 localsend-deb
 obsidian-deb
 satty-bin
