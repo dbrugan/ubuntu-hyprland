@@ -59,7 +59,12 @@ for asset in bullet.png entry.png lock.png progress_bar.png; do
 done
 
 sudo cp -a "$staging_dir/." "$theme_dir/"
-sudo plymouth-set-default-theme ubuntu
+
+# Ubuntu 26.04's plymouth package no longer ships plymouth-set-default-theme,
+# so register and select the theme through the default.plymouth alternative.
+theme_path="$theme_dir/ubuntu.plymouth"
+sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$theme_path" 100
+sudo update-alternatives --set default.plymouth "$theme_path"
 
 sudo update-initramfs -u
 

@@ -10,7 +10,12 @@ UBUNTU_SHARE="${UBUNTU_PATH:-$HOME/.local/share/ubuntu-hyprland}"
 theme_dir="/usr/share/plymouth/themes/ubuntu"
 
 sudo find "$UBUNTU_SHARE/default/plymouth" -maxdepth 1 -type f -exec cp -t "$theme_dir/" {} +
-sudo plymouth-set-default-theme ubuntu
+
+# Ubuntu 26.04's plymouth package no longer ships plymouth-set-default-theme,
+# so register and select the theme through the default.plymouth alternative.
+theme_path="$theme_dir/ubuntu.plymouth"
+sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$theme_path" 100
+sudo update-alternatives --set default.plymouth "$theme_path"
 
 sudo update-initramfs -u
 
