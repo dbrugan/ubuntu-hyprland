@@ -2,7 +2,7 @@
 -- unbind defaults before replacing them.
 
 -- See current bindings and descriptions:
---   ub menu keybindings
+--   Super + K
 
 -- Application bindings.
 o.bind("SUPER + RETURN", "Terminal", "uwsm-app -- xdg-terminal-exec --dir=\"$(ub-cmd-terminal-cwd)\"")

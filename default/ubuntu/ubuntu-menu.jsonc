@@ -21,16 +21,9 @@
 
   // Root menu
   "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"},
-  "learn": {"icon":"󰧑","label":"Learn"},
   "trigger": {"icon":"󱓞","label":"Trigger"},
   "setup": {"icon":"","label":"Setup","aliases":["settings"]},
   "system": {"icon":"","label":"System","aliases":["power-menu"]},
-
-  // Learn
-  "learn.keybindings": {"icon":"","label":"Keybindings","action":"ub-menu-keybindings"},
-  "learn.hyprland": {"icon":"","label":"Hyprland","action":"ub-launch-browser 'https://wiki.hypr.land/'"},
-  "learn.neovim": {"icon":"","label":"Neovim","action":"ub-launch-browser 'https://www.lazyvim.org/keymaps'"},
-  "learn.bash": {"icon":"󱆃","label":"Bash","action":"ub-launch-browser 'https://devhints.io/bash'"},
 
   // Trigger
   "trigger.reminder": {"icon":"󰔛","label":"Reminder","aliases":["reminder"]},
