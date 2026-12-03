@@ -23,4 +23,10 @@ require("hypr.autostart")
 require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
--- o.window("qemu", { workspace = "5" })
+
+-- Fully opaque windows. This later rule overrides the default-opacity rules
+-- applied by default/hypr/windows.lua.
+o.window(".*", { opacity = "1 1" })
+
+-- PeaZip opens as a floating window.
+o.window("^[pP]eazip$", { float = true })
