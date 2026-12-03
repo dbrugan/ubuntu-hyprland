@@ -12,6 +12,7 @@ require("default.hypr.ubuntu")
 -- Put your personal overrides in these files. They're loaded after Ubuntu's
 -- defaults so package updates can improve the defaults without rewriting your
 -- ~/.config/hypr files.
+require("hypr.envs")
 require("hypr.monitors")
 require("hypr.input")
 require("hypr.bindings")

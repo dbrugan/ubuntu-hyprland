@@ -7,6 +7,7 @@ UBUNTU_SHARE="${UBUNTU_PATH:-$HOME/.local/share/ubuntu-hyprland}"
 ub-refresh-config hypr/.luarc.json
 ub-refresh-config hypr/autostart.lua
 ub-refresh-config hypr/bindings.lua
+ub-refresh-config hypr/envs.lua
 ub-refresh-config hypr/input.lua
 ub-refresh-config hypr/looknfeel.lua
 ub-refresh-config hypr/hyprland.lua
