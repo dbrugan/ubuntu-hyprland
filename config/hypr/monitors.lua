@@ -1,9 +1,9 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- List current monitors and supported resolutions with: hyprctl monitors all
 
--- Optimized for retina-class 2x displays, like 13" 2.8K, 27" 5K, 32" 6K.
-local ubuntu_gdk_scale = 2
-local ubuntu_monitor_scale = "auto"
+-- 1x setup for standard-density displays.
+local ubuntu_gdk_scale = 1
+local ubuntu_monitor_scale = 1
 
 hl.env("GDK_SCALE", tostring(ubuntu_gdk_scale))
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = ubuntu_monitor_scale })
