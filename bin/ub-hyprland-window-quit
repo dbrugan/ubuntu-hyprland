@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# ub:summary=Send SIGTERM to the active window's process
+# ub:examples=ub hyprland window quit
+
+set -euo pipefail
+
+pid=$(hyprctl activewindow -j 2>/dev/null | jq -r '.pid // empty' 2>/dev/null) || pid=""
+
+if [[ -z $pid ]] || (( pid <= 0 )); then
+  exit 0
+fi
+
+kill -TERM "$pid" 2>/dev/null || true

@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# ub:summary=Pick an open window and force close it
+# ub:examples=ub hyprland window force quit
+
+set -euo pipefail
+
+mapfile -t windows < <(
+  hyprctl clients -j |
+    jq -r '.[] | [
+      ((.class // "") | gsub("[\\t\\n]"; " ")),
+      ((.title // "") | gsub("[\\t\\n]"; " ")),
+      .address
+    ] | @tsv' |
+    awk -F '\t' '{
+      label = ($1 == "" ? "(no class)" : $1)
+      if ($2 != "") label = label ": " $2
+      printf "%s\t%s\n", label, $3
+    }'
+)
+
+if (( ${#windows[@]} == 0 )); then
+  exit 0
+fi
+
+selection=$(ub-menu-select "Force Quit" "${windows[@]}" -- --width 800 --maxheight 500) || exit 0
+address=${selection##*$'\t'}
+
+[[ -n $address ]] || exit 0
+hyprctl dispatch closewindow "address:$address"
