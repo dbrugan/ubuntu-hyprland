@@ -224,31 +224,35 @@ HOOK
 
   sudo chmod 755 /etc/kernel/postinst.d/zz-ubuntu-ukify /etc/initramfs/post-update.d/zz-ubuntu-ukify
 
-  # Build a UKI now for the running kernel, rather than waiting for the next
-  # kernel package install.
-  if ub-cmd-present update-initramfs; then
-    update_initramfs_needed=false
-    running=$(uname -r)
-    if [[ ! -f /boot/initrd.img-$running ]]; then
-      echo "Generating initramfs for $running"
-      sudo update-initramfs -c -k "$running"
-      update_initramfs_needed=true
-    fi
+  # Give every installed kernel a UKI now, rather than waiting for the next
+  # kernel package install: a kernel installed while the postinst hook was
+  # broken still has none, and re-running the installer is the repair path.
+  for vmlinuz in /boot/vmlinuz-*; do
+    [[ -f $vmlinuz ]] || continue
+    version="${vmlinuz#/boot/vmlinuz-}"
+    initrd="/boot/initrd.img-$version"
+    output="/boot/EFI/Linux/ubuntu_$version.efi"
 
-    if [[ ! -f /boot/EFI/Linux/ubuntu_$running.efi ]] || [[ $update_initramfs_needed == true ]]; then
-      echo "Building UKI for $running"
-      cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
-      sudo mkdir -p /boot/EFI/Linux
-      sudo ukify build \
-        --linux="/boot/vmlinuz-$running" \
-        --initrd="/boot/initrd.img-$running" \
-        --cmdline="$cmdline" \
-        --output="/boot/EFI/Linux/ubuntu_$running.efi"
+    if [[ ! -f $initrd ]] && ub-cmd-present update-initramfs; then
+      echo "Generating initramfs for $version"
+      sudo update-initramfs -c -k "$version"
     fi
+    [[ -f $initrd ]] || continue
 
-    # Every installed kernel should have an entry, not just the running one.
-    sudo ubuntu-limine-entries
-  fi
+    [[ ! $output -ot $vmlinuz && ! $output -ot $initrd ]] && continue
+
+    echo "Building UKI for $version"
+    cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
+    sudo mkdir -p /boot/EFI/Linux
+    sudo ukify build \
+      --linux="$vmlinuz" \
+      --initrd="$initrd" \
+      --cmdline="$cmdline" \
+      --output="$output"
+  done
+
+  # Every installed kernel should have an entry, not just the running one.
+  sudo ubuntu-limine-entries
 fi
 
 # ----------------------------------------------------------------- snapper --
