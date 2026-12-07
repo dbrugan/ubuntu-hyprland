@@ -167,16 +167,21 @@ output="$esp/EFI/Linux/ubuntu_$version.efi"
 [[ -f $initrd ]] || exit 0
 [[ -f /etc/default/limine ]] || exit 0
 
-# Reuse the cmdline limine-entry-tool/snapper-sync would build, so UKI and
-# snapshot entries agree. Every KERNEL_CMDLINE[default]+= line contributes.
-cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
+# initramfs-tools runs before this hook in the same run-parts pass and has
+# already rebuilt the UKI for the new initrd, so only build when this kernel
+# has none or the one present predates its inputs.
+if [[ ! -f $output || $output -ot $vmlinuz || $output -ot $initrd ]]; then
+  # Reuse the cmdline limine-entry-tool/snapper-sync would build, so UKI and
+  # snapshot entries agree. Every KERNEL_CMDLINE[default]+= line contributes.
+  cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
 
-mkdir -p "$esp/EFI/Linux"
-ukify build \
-  --linux="$vmlinuz" \
-  --initrd="$initrd" \
-  --cmdline="$cmdline" \
-  --output="$output"
+  mkdir -p "$esp/EFI/Linux"
+  ukify build \
+    --linux="$vmlinuz" \
+    --initrd="$initrd" \
+    --cmdline="$cmdline" \
+    --output="$output"
+fi
 
 # Publish the new UKI in the boot menu.
 if command -v ubuntu-limine-entries >/dev/null; then
@@ -186,7 +191,7 @@ HOOK
 
   cat <<'HOOK' | sudo tee /etc/initramfs/post-update.d/zz-ubuntu-ukify >/dev/null
 #!/bin/bash
-# Rebuild the UKI after update-initramfs regenerates the image.
+# Build or refresh the UKI after update-initramfs regenerates the image.
 set -e
 
 version="$1"
@@ -196,16 +201,25 @@ output="/boot/EFI/Linux/ubuntu_$version.efi"
 
 [[ -f $vmlinuz ]] || exit 0
 [[ -f $initrd ]] || exit 0
-[[ -f $output ]] || exit 0
 [[ -f /etc/default/limine ]] || exit 0
 
-cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
+# A kernel installed while these hooks were missing has no UKI at all, so
+# build when it is absent, not only when the initrd is newer.
+if [[ ! -f $output || $output -ot $vmlinuz || $output -ot $initrd ]]; then
+  cmdline=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | paste -sd' ' -)
 
-ukify build \
-  --linux="$vmlinuz" \
-  --initrd="$initrd" \
-  --cmdline="$cmdline" \
-  --output="$output"
+  mkdir -p /boot/EFI/Linux
+  ukify build \
+    --linux="$vmlinuz" \
+    --initrd="$initrd" \
+    --cmdline="$cmdline" \
+    --output="$output"
+
+  # A UKI created here still needs a menu entry.
+  if command -v ubuntu-limine-entries >/dev/null; then
+    ubuntu-limine-entries
+  fi
+fi
 HOOK
 
   sudo chmod 755 /etc/kernel/postinst.d/zz-ubuntu-ukify /etc/initramfs/post-update.d/zz-ubuntu-ukify
