@@ -153,10 +153,11 @@ if ub-cmd-present ukify; then
 
   cat <<'HOOK' | sudo tee /etc/kernel/postinst.d/zz-ubuntu-ukify >/dev/null
 #!/bin/bash
-# Build the Ubuntu Limine UKI for the kernel being installed ($2 is the version).
+# Build the Ubuntu Limine UKI for the kernel being installed. run-parts calls
+# postinst.d hooks as `<version> <image path>`, so the version is $1.
 set -e
 
-version="$2"
+version="$1"
 esp="/boot"
 vmlinuz="/boot/vmlinuz-$version"
 initrd="/boot/initrd.img-$version"
