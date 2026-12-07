@@ -149,7 +149,7 @@ fi
 #
 # Unsigned by design: install/preflight/guard.sh requires Secure Boot disabled.
 if ub-cmd-present ukify; then
-  sudo mkdir -p /etc/kernel/postinst.d /etc/initramfs/post-update.d
+  sudo mkdir -p /etc/kernel/postinst.d /etc/kernel/postrm.d /etc/initramfs/post-update.d
 
   cat <<'HOOK' | sudo tee /etc/kernel/postinst.d/zz-ubuntu-ukify >/dev/null
 #!/bin/bash
@@ -222,7 +222,37 @@ if [[ ! -f $output || $output -ot $vmlinuz || $output -ot $initrd ]]; then
 fi
 HOOK
 
-  sudo chmod 755 /etc/kernel/postinst.d/zz-ubuntu-ukify /etc/initramfs/post-update.d/zz-ubuntu-ukify
+  cat <<'HOOK' | sudo tee /etc/kernel/postrm.d/zz-ubuntu-ukify >/dev/null
+#!/bin/bash
+# Drop the UKI and boot entry for a kernel package that is going away.
+set -e
+
+version="$1"
+output="/boot/EFI/Linux/ubuntu_$version.efi"
+
+# run-parts passes the kernel version and image path; DEB_MAINT_PARAMS carries
+# the dpkg action. Only act on a real removal: an upgrade or an aborted
+# operation still needs this UKI. The empty case keeps older kernel packages,
+# which do not set DEB_MAINT_PARAMS, working.
+set -- $DEB_MAINT_PARAMS
+mode="${1#\'}"
+mode="${mode%\'}"
+case $mode in
+  remove|purge|disappear|"") ;;
+  *) exit 0 ;;
+esac
+
+[[ -f $output ]] || exit 0
+rm -f "$output"
+
+if command -v ubuntu-limine-entries >/dev/null; then
+  ubuntu-limine-entries
+fi
+HOOK
+
+  sudo chmod 755 /etc/kernel/postinst.d/zz-ubuntu-ukify \
+    /etc/kernel/postrm.d/zz-ubuntu-ukify \
+    /etc/initramfs/post-update.d/zz-ubuntu-ukify
 
   # Give every installed kernel a UKI now, rather than waiting for the next
   # kernel package install: a kernel installed while the postinst hook was
