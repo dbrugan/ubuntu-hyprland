@@ -27,3 +27,29 @@ if rg -qn 'mkinitcpio|limine-mkinitcpio' "$ROOT/bin/ub-plymouth-set" "$ROOT/bin/
   fail "plymouth commands use Arch initramfs tooling instead of update-initramfs"
 fi
 pass "plymouth commands rebuild initramfs with update-initramfs"
+
+# Both shipped themes must render the template that the dock reads. A theme
+# missing a [dock] token would otherwise leave a literal {{ }} in the rendered
+# shell.toml rather than failing anywhere visible.
+render_root=$(mktemp -d)
+trap 'rm -rf "$render_root"' EXIT
+
+UBUNTU_PATH="$ROOT"
+# shellcheck disable=SC1091
+source "$ROOT/bin/ub-theme-render-shell"
+
+for theme_dir in "$ROOT"/themes/*/; do
+  theme=$(basename "$theme_dir")
+  cp -R "$theme_dir" "$render_root/$theme"
+  [[ -f $render_root/$theme/colors.toml ]] || fail "theme ships colors.toml: $theme"
+  render_shell_toml "$render_root/$theme" || fail "theme renders shell.toml: $theme"
+
+  rendered="$render_root/$theme/shell.toml"
+  grep -q '^\[dock\]$' "$rendered" || fail "rendered shell.toml has a [dock] section: $theme"
+  if grep -q '{{' "$rendered"; then
+    printf 'Unresolved template tokens in %s:\n' "$rendered" >&2
+    grep -n '{{' "$rendered" >&2
+    fail "rendered shell.toml leaves no unresolved tokens: $theme"
+  fi
+  pass "rendered shell.toml has a themed [dock] section: $theme"
+done

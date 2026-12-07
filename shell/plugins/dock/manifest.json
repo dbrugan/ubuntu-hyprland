@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ubuntu.dock",
+  "name": "Dock",
+  "version": "1.0.0",
+  "author": "Ubuntu Hyprland",
+  "description": "Floating application dock with workspace-aware auto-hide",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Dock.qml"
+  }
+}

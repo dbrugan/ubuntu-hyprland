@@ -78,6 +78,15 @@ QtObject {
     property color text: root.pick("bar.text", root.foreground)
     property color active: root.pick("bar.active", root.urgent)
   }
+  // Floating dock. The fallback raises the surface off the wallpaper with a
+  // lightened background so themes that predate [dock] still read as a panel.
+  readonly property QtObject dock: QtObject {
+    property color background: root.composed("dock.background", "dock.background-alpha", Qt.lighter(root.background, 1.2), 1.0)
+    property color border: root.composed("dock.border", "dock.border-alpha", root.foreground, 0.10)
+    property color hover: root.composed("dock.hover", "dock.hover-alpha", root.foreground, 0.07)
+    property color indicator: root.pick("dock.indicator", root.foreground)
+    property color text: root.pick("dock.text", root.foreground)
+  }
   readonly property QtObject popups: QtObject {
     property color background: root.composed("popups.background", "popups.background-alpha", root.background, 1.0)
     property color text: root.pick("popups.text", root.foreground)

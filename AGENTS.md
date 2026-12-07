@@ -243,8 +243,8 @@ against.
   over from Waybar, Walker/Elephant, Mako, SwayOSD, swaybg, hyprlock, and
   the GNOME polkit agent. `config/ubuntu/shell.json` carries no
   `disabledPlugins`; it
-  only sets the bar layout and idle timings. Add a plugin there rather than
-  starting a second process for the same job.
+  only sets the bar layout, idle timings, and the dock's app list. Add a plugin
+  there rather than starting a second process for the same job.
 
 ## Hyprland Lua
 
@@ -305,9 +305,26 @@ are the only substantive deviations. Everything else stays byte-comparable with
   form, so those two upstream branches are dropped rather than translated.
 - The icon font family is referenced as `ubuntu`, but no `ubuntu.ttf` is
   shipped yet, so glyphs fall back. Upstream ships `default/fonts/omarchy/`.
+- The dock is port-only, with no upstream counterpart: `plugins/dock` is a
+  first-party service plugin (`ubuntu.dock`) that owns one bottom layer-shell
+  `PanelWindow` per output, the way `background` does. It is visible on an
+  empty workspace, hides 500 ms after a window appears, and slides back when
+  the pointer touches a 4 px strip at the bottom edge. Clicking a running tile
+  focuses it and parks it on the special workspace `dock_minimize`; clicking
+  it again moves it back to the current workspace, and a tile with no windows
+  launches its command. The first tile is a launcher rather than an app: it
+  runs `ub menu summon apps`, the same command `SUPER + SPACE` is bound to,
+  and draws the Ubuntu logo as the Nerd Font glyph `U+F31B`, because
+  `Quickshell.iconPath` resolves neither `distributor-logo` nor `start-here`
+  on quickshell 0.3.2. The app list and `showOnFloating` live in the `dock`
+  block of `config/ubuntu/shell.json` (the plugin carries a matching built-in
+  fallback), colors come from `[dock]` in `default/themed/shell.toml.tpl`, and
+  sizes go through `Style.space(...)`. Disable it with
+  `ub plugin disable ubuntu.dock`, the usual `disabledPlugins` path.
 - Only the core plugin set is carried: `bar`, `menu`, `notifications`, `osd`,
-  `lock`, `polkit`, `background`, `services/{battery,idle,media,nightlight}`,
-  and panels `audio`, `bluetooth`, `clock`, `monitor`, `network`, `power`.
+  `lock`, `polkit`, `background`, `dock`,
+  `services/{battery,idle,media,nightlight}`, and panels `audio`, `bluetooth`,
+  `clock`, `monitor`, `network`, `power`.
   Deferred: `agents`, `clipboard`, `dev-gallery`, `emojis`, `image-picker`,
   `reminders`, and panels `disk-speedtest`, `dropbox`, `speedtest`, `tailscale`,
   `weather`, `wifiqr`. `config/ubuntu/shell.json` is trimmed to match.

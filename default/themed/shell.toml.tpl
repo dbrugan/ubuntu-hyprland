@@ -16,6 +16,20 @@ scale-with-font  = true
 size-horizontal  = 26
 size-vertical    = 28
 
+[dock]
+# Floating app dock. `light_background`/`bright_background` are the palette's
+# raised surfaces, so the dock sits above the wallpaper in dark and light
+# themes alike. `text` colors the launcher's Nerd Font glyph; `indicator` is
+# the running-app dot.
+background       = "{{ light_background }}"
+background-alpha = 1.0
+border           = "{{ foreground }}"
+border-alpha     = 0.10
+hover            = "{{ bright_background }}"
+hover-alpha      = 1.0
+indicator        = "{{ foreground }}"
+text             = "{{ foreground }}"
+
 [hyprland]
 # Shared Hyprland-derived border tokens. Surface sections reference these so
 # lock, notifications, popups, and menu-style cards stay aligned with the

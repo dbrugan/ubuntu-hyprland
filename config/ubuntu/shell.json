@@ -4,6 +4,42 @@
     "screensaver": 150,
     "lock": 300
   },
+  "dock": {
+    "showOnFloating": true,
+    "apps": [
+      {
+        "name": "Apps",
+        "glyph": "\uf31b",
+        "cmd": "ub menu summon apps",
+        "order": -1,
+        "action": true
+      },
+      {
+        "name": "Kitty",
+        "icon": "kitty",
+        "cmd": "kitty",
+        "order": 0
+      },
+      {
+        "name": "Files",
+        "icon": "org.gnome.Nautilus",
+        "cmd": "nautilus",
+        "order": 1
+      },
+      {
+        "name": "Firefox",
+        "icon": "firefox",
+        "cmd": "firefox",
+        "order": 2
+      },
+      {
+        "name": "Obsidian",
+        "icon": "obsidian",
+        "cmd": "obsidian",
+        "order": 3
+      }
+    ]
+  },
   "bar": {
     "position": "top",
     "transparent": false,
