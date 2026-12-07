@@ -257,6 +257,21 @@ HOOK
   # Give every installed kernel a UKI now, rather than waiting for the next
   # kernel package install: a kernel installed while the postinst hook was
   # broken still has none, and re-running the installer is the repair path.
+  #
+  # Sweep first: a UKI whose kernel is no longer installed can only boot a
+  # system with no matching modules. Those predate the postrm hook.
+  for uki in /boot/EFI/Linux/ubuntu_*.efi; do
+    [[ -f $uki ]] || continue
+    name=$(basename "$uki")
+    version="${name#ubuntu_}"
+    version="${version%.efi}"
+    version="${version%.unsigned}"
+    version="${version%.signed}"
+    [[ -f /boot/vmlinuz-$version ]] && continue
+    echo "Removing orphaned UKI for $version"
+    sudo rm -f "$uki"
+  done
+
   for vmlinuz in /boot/vmlinuz-*; do
     [[ -f $vmlinuz ]] || continue
     version="${vmlinuz#/boot/vmlinuz-}"
