@@ -19,6 +19,6 @@ fzf_args=(
 pkg_names=$(apt-cache pkgnames | fzf "${fzf_args[@]}")
 
 if [[ -n $pkg_names ]]; then
-  echo "$pkg_names" | tr '\n' ' ' | xargs sudo apt install -y
+  echo "$pkg_names" | tr '\n' ' ' | xargs sudo apt-get install -y
   ub-show-done
 fi

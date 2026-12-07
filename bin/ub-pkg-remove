@@ -12,5 +12,5 @@ for pkg in "$@"; do
 done
 
 if (( ${#installed[@]} > 0 )); then
-  sudo apt remove -y "${installed[@]}"
+  sudo apt-get remove -y "${installed[@]}"
 fi

@@ -57,5 +57,5 @@ Pin-Priority: 1000"
     printf '%s\n' "$mozilla_preferences" | sudo tee "$MOZILLA_PREFERENCES" >/dev/null
   fi
 
-  sudo apt update
+  sudo apt-get update
 fi

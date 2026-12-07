@@ -41,5 +41,5 @@ Signed-By: $DOCKER_KEYRING"
     printf '%s\n' "$docker_sources" | sudo tee "$DOCKER_SOURCES" >/dev/null
   fi
 
-  sudo apt update
+  sudo apt-get update
 fi

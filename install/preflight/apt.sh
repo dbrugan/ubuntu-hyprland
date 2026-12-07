@@ -1,5 +1,5 @@
 if [[ -n ${UBUNTU_ONLINE_INSTALL:-} ]]; then
-  sudo apt update
+  sudo apt-get update
   # curl and gnupg are tooling the later preflight stages call: pacstall.sh
   # fetches pacstall's bootstrap over the network, and mozilla.sh imports and
   # verifies the Mozilla signing key. Both are Priority: optional, so a
@@ -10,7 +10,7 @@ if [[ -n ${UBUNTU_ONLINE_INSTALL:-} ]]; then
   sudo add-apt-repository -y ppa:jdxcode/mise
   sudo add-apt-repository -y ppa:cppiber/hyprland
 
-  sudo apt update
+  sudo apt-get update
 
   # The cpiber PPA rebuilds the Hyprland stack under new package names that
   # ship the same file paths as the Ubuntu packages they supersede:
@@ -33,5 +33,5 @@ if [[ -n ${UBUNTU_ONLINE_INSTALL:-} ]]; then
   fi
 
   # Upgrade last, once the Hyprland stack can no longer conflict
-  sudo apt upgrade -y
+  sudo apt-get upgrade -y
 fi
