@@ -1,20 +1,20 @@
 #!/bin/bash
 
-# ub:summary=Restore the default Ubuntu Plymouth boot theme and SDDM login screen
+# ub:summary=Restore the default Plymouth Spinner boot theme and SDDM login screen
 # ub:group=plymouth
 # ub:name=reset
 # ub:requires-sudo=true
 
-UBUNTU_SHARE="${UBUNTU_PATH:-$HOME/.local/share/ubuntu-hyprland}"
+theme_path="/usr/share/plymouth/themes/spinner/spinner.plymouth"
 
-theme_dir="/usr/share/plymouth/themes/ubuntu"
-
-sudo find "$UBUNTU_SHARE/default/plymouth" -maxdepth 1 -type f -exec cp -t "$theme_dir/" {} +
+if [[ ! -f $theme_path ]]; then
+  echo "Plymouth Spinner theme not found at $theme_path" >&2
+  exit 1
+fi
 
 # Ubuntu 26.04's plymouth package no longer ships plymouth-set-default-theme,
-# so register and select the theme through the default.plymouth alternative.
-theme_path="$theme_dir/ubuntu.plymouth"
-sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$theme_path" 100
+# so register and select Spinner through the default.plymouth alternative.
+sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$theme_path" 200
 sudo update-alternatives --set default.plymouth "$theme_path"
 
 sudo update-initramfs -u

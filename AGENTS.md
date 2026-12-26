@@ -387,6 +387,10 @@ the `color0-15` palette and theme-selection machinery do not apply).
   rendering and per-app setters; theme content seeding is separate work. Note
   that upstream's own `omarchy-shell` bar and menus read the rendered theme, so
   a swap-only `ub-theme-set` will not follow upstream once the shell lands.
+- Plymouth defaults to the stock Spinner theme from `plymouth-theme-spinner`;
+  `install/login/plymouth.sh` and `ub-plymouth-reset` select its
+  `default.plymouth` alternative. The custom `default/plymouth/` theme and
+  `ub-plymouth-set*` commands remain as opt-in overrides.
 
 # Refresh Pattern
 
