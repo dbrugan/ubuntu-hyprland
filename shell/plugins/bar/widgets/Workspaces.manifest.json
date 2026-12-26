@@ -4,7 +4,7 @@
   "name": "Workspaces",
   "version": "1.0.0",
   "author": "Omarchy",
-  "description": "Workspace number indicators",
+  "description": "GNOME-style dynamic workspace dots",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "Workspaces",
-    "description": "Workspace number indicators",
+    "description": "GNOME-style dynamic workspace dots",
     "category": "Compositor",
     "allowMultiple": false
   }
