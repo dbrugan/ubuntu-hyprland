@@ -75,6 +75,7 @@ pciutils
 plocate
 playerctl
 plymouth
+plymouth-theme-spinner
 policykit-1-gnome
 power-profiles-daemon
 printer-driver-cups-pdf
