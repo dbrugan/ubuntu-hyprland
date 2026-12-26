@@ -6,6 +6,16 @@ WidgetButton {
   id: root
 
   property Component iconComponent: null
+  // Yaru artwork, rendered through the icon canvas' Loader and tinted to the
+  // button color (see Ui/YaruIcon.qml). `iconName` is a Yaru-relative path
+  // such as "status/audio-volume-high-symbolic"; `iconSource` takes an
+  // explicit URL for anything outside the Yaru tree. Both fall back to the
+  // `text` glyph when empty, so existing glyph buttons are untouched.
+  property url iconSource: ""
+  property string iconName: ""
+  readonly property url resolvedIconSource: root.iconSource.toString() !== ""
+    ? root.iconSource
+    : (root.iconName !== "" ? Yaru.iconUrl(root.iconName) : "")
   property real slotSize: Style.bar.iconSlot
   property real opticalSize: Style.bar.iconCanvas
   property bool debugOpticalBounds: Quickshell.env("OMARCHY_DEBUG_BAR_ICONS") === "1"
@@ -15,7 +25,18 @@ WidgetButton {
   readonly property int glyphFontSize: glyph.visible ? glyph.renderedFontSize : 0
 
   labelVisible: false
+  iconComponent: resolvedIconSource.toString() !== "" ? yaruIconComponent : null
   hasVisualContent: text !== "" || iconComponent !== null
+
+  Component {
+    id: yaruIconComponent
+
+    YaruIcon {
+      anchors.fill: parent
+      source: root.resolvedIconSource
+      color: root.active && root.useActiveColor ? root.activeColor : root.foreground
+    }
+  }
   fontSize: Style.bar.iconFont
   fixedWidth: vertical ? -1 : slotSize
   fixedHeight: vertical ? slotSize : -1

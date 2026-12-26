@@ -22,6 +22,10 @@ BorderSurface {
 
   property string text: ""
   property string iconText: ""
+  // Yaru artwork for the icon slot, as a Yaru-relative path such as
+  // "actions/system-lock-screen-symbolic" (see YaruIcon.qml). Renders
+  // instead of the `iconText` glyph; the two never combine.
+  property string iconName: ""
   property string tooltipText: ""
 
   // State flags (see comment above for paint priority).
@@ -158,10 +162,17 @@ BorderSurface {
     anchors.horizontalCenter: root.leftAlign ? undefined : parent.horizontalCenter
     spacing: Style.spacing.controlGap
 
+    YaruIcon {
+      visible: root.iconName !== ""
+      name: root.iconName
+      size: root.iconSize
+      color: root.selected ? root._selectedColor : root.foreground
+      anchors.verticalCenter: parent.verticalCenter
+    }
+
     Text {
       textFormat: Text.PlainText
       visible: root.iconText !== ""
-      text: root.iconText
       color: root.selected ? root._selectedColor : root.foreground
       font.family: root.fontFamily
       font.pixelSize: root.iconSize
