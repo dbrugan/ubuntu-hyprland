@@ -330,6 +330,16 @@ if snapper_layout_ok; then
       sudo cp "$UBUNTU_PATH/default/snapper/root" /etc/snapper/configs/root
     fi
 
+    # snapper-boot.service creates a numbered snapshot but the stock unit does
+    # not clean up; drop in an immediate cleanup so the oldest is deleted as
+    # soon as the retention limit is exceeded.
+    sudo install -d /etc/systemd/system/snapper-boot.service.d
+    sudo install -m 644 \
+      "$UBUNTU_PATH/default/systemd/snapper-boot.service.d/cleanup.conf" \
+      /etc/systemd/system/snapper-boot.service.d/cleanup.conf
+    sudo systemctl daemon-reload
+    sudo snapper -c root cleanup number || true
+
     # Full qgroup accounting is a major performance drag on every write.
     sudo btrfs quota disable / 2>/dev/null || true
   fi

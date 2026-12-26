@@ -1,8 +1,10 @@
-# Snapshots root only for pre-update recovery — kept to 5, no timeline
+# Snapshots root only for pre-update recovery — kept to 3, no timeline
 SUBVOLUME="/"
 FSTYPE="btrfs"
 
-NUMBER_LIMIT="5"
-NUMBER_LIMIT_IMPORTANT="5"
+NUMBER_CLEANUP="yes"
+NUMBER_MIN_AGE="0"
+NUMBER_LIMIT="3"
+NUMBER_LIMIT_IMPORTANT="3"
 
 TIMELINE_CREATE="no"
