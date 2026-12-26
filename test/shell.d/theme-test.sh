@@ -37,7 +37,9 @@ pass "base packages install ubuntu-wallpapers for the official Ubuntu wallpaper"
 # missing a [dock] token would otherwise leave a literal {{ }} in the rendered
 # shell.toml rather than failing anywhere visible.
 render_root=$(mktemp -d)
-trap 'rm -rf "$render_root"' EXIT
+seed_home=$(mktemp -d)
+stub_bin=$(mktemp -d)
+trap 'rm -rf "$render_root" "$seed_home" "$stub_bin"' EXIT
 
 UBUNTU_PATH="$ROOT"
 # shellcheck disable=SC1091
@@ -65,3 +67,20 @@ for theme_dir in "$ROOT"/themes/*/; do
   fi
   pass "rendered shell.toml has a themed [dock] section: $theme"
 done
+
+# The installer must set the shell's background link before boot.sh returns,
+# not defer it to first login. Stub ub-shell so the test never talks to a live
+# shell instance.
+grep -Fqx 'run_logged $UBUNTU_INSTALL/config/wallpaper.sh' "$ROOT/install/config/all.sh" ||
+  fail "install config runs wallpaper.sh so the wallpaper is set when boot.sh finishes"
+pass "install config runs wallpaper.sh so the wallpaper is set when boot.sh finishes"
+
+printf '#!/bin/bash\nexit 0\n' >"$stub_bin/ub-shell"
+chmod +x "$stub_bin/ub-shell"
+
+PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$seed_home" UBUNTU_PATH="$ROOT" \
+  bash -c 'source "$1"' _ "$ROOT/install/config/wallpaper.sh" >/dev/null 2>&1 ||
+  fail "wallpaper.sh sets the default background"
+[[ $(readlink "$seed_home/.config/ubuntu/current/background") == /usr/share/backgrounds/warty-final-ubuntu.png ]] ||
+  fail "wallpaper.sh links the official Ubuntu 26.04 wallpaper"
+pass "wallpaper.sh links the official Ubuntu 26.04 wallpaper"

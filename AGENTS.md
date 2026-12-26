@@ -387,6 +387,11 @@ the `color0-15` palette and theme-selection machinery do not apply).
   rendering and per-app setters; theme content seeding is separate work. Note
   that upstream's own `omarchy-shell` bar and menus read the rendered theme, so
   a swap-only `ub-theme-set` will not follow upstream once the shell lands.
+- `install/config/wallpaper.sh` sets the desktop background to the stock Ubuntu
+  26.04 Resolute Raccoon wallpaper from `ubuntu-wallpapers`
+  (`/usr/share/backgrounds/warty-final-ubuntu.png`) during install, so the
+  wallpaper is set as soon as `boot.sh` finishes. Themes carry the same path
+  as a symlink so switching themes keeps it.
 - Plymouth defaults to the stock Spinner theme from `plymouth-theme-spinner`;
   `install/login/plymouth.sh` and `ub-plymouth-reset` select its
   `default.plymouth` alternative. The custom `default/plymouth/` theme and
@@ -485,7 +490,8 @@ These pieces are intentional scaffolding, not breakage:
   will not recolor them.
 - `themes/` ships Tokyo Night and Catppuccin Latte. Each theme carries the
   files the desktop sources directly (`hyprland.lua`, `gum_env.lua`,
-  `colors.toml`, `backgrounds/`),
+  `colors.toml`, and `backgrounds/` symlinked to the stock Ubuntu 26.04
+  wallpaper from `ubuntu-wallpapers`),
   pre-rendered rather than templated, so `ub-theme-set` stays a directory
   swap. Keep exactly one `background` and one `foreground` line at the start
   of a key in `colors.toml`: `ub-plymouth-set-by-theme` greps those prefixes
