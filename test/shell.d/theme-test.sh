@@ -28,6 +28,11 @@ if rg -qn 'mkinitcpio|limine-mkinitcpio' "$ROOT/bin/ub-plymouth-set" "$ROOT/bin/
 fi
 pass "plymouth commands rebuild initramfs with update-initramfs"
 
+if ! grep -qx ubuntu-wallpapers "$ROOT/install/ubuntu-base.packages"; then
+  fail "base packages install ubuntu-wallpapers for the official Ubuntu wallpaper"
+fi
+pass "base packages install ubuntu-wallpapers for the official Ubuntu wallpaper"
+
 # Both shipped themes must render the template that the dock reads. A theme
 # missing a [dock] token would otherwise leave a literal {{ }} in the rendered
 # shell.toml rather than failing anywhere visible.
@@ -40,6 +45,13 @@ source "$ROOT/bin/ub-theme-render-shell"
 
 for theme_dir in "$ROOT"/themes/*/; do
   theme=$(basename "$theme_dir")
+
+  background="$theme_dir/backgrounds/0-ubuntu-26.04.png"
+  [[ -L $background ]] || fail "theme ships the official wallpaper link: $theme"
+  [[ $(readlink "$background") == /usr/share/backgrounds/warty-final-ubuntu.png ]] ||
+    fail "theme links to the Ubuntu 26.04 default wallpaper: $theme"
+  pass "theme links to the Ubuntu 26.04 default wallpaper: $theme"
+
   cp -R "$theme_dir" "$render_root/$theme"
   [[ -f $render_root/$theme/colors.toml ]] || fail "theme ships colors.toml: $theme"
   render_shell_toml "$render_root/$theme" || fail "theme renders shell.toml: $theme"
