@@ -451,6 +451,7 @@ Panel {
   }
 
   readonly property string icon: Model.connectionIcon(kind, signalStrength)
+  readonly property string connectionIconName: Model.connectionIconName(kind, signalStrength, wiredDevice !== null)
 
   // The share card is its own panel plugin (omarchy.wifiqr) so a replacement
   // design can take it over; summon() routes to whichever implementation is
@@ -957,7 +958,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.icon
+    iconName: root.connectionIconName
 
     onPressed: function(b) {
       if (root.opened) root.close()

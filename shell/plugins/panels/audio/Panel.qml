@@ -416,6 +416,19 @@ Panel {
     return inputMuted ? "󰍭" : "󰍬"
   }
 
+  // Yaru artwork for the bar button (see Ui/YaruIcon.qml). Mute wins over
+  // the headphone shape, then the volume bands follow the reference bar's
+  // thresholds. The OSD keeps the glyph set above.
+  function outputIconName() {
+    if (!sink || !sink.audio) return "status/audio-volume-high-symbolic"
+    if (outputMuted) return "status/audio-volume-muted-symbolic"
+    if (isHeadphones(sink)) return "devices/audio-headphones-symbolic"
+    var v = outputVolume
+    if (v <= 0.33) return "status/audio-volume-low-symbolic"
+    if (v <= 0.66) return "status/audio-volume-medium-symbolic"
+    return "status/audio-volume-high-symbolic"
+  }
+
   // Playful mood-name for a given output volume. Mirrors the brightness
   // panel's brightnessName ladder; bands are wide enough that small
   // tweaks don't rename the room you're in.
@@ -631,7 +644,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.outputIcon()
+    iconName: root.outputIconName()
     onPressed: function(b) {
       if (b === Qt.RightButton) root.toggleAllMuted()
       else root.toggle()

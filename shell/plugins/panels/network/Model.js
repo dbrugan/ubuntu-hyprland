@@ -20,6 +20,25 @@ function connectionIcon(kind, signalStrength) {
   return "󰤮"
 }
 
+// Yaru artwork for the bar button (see Ui/YaruIcon.qml). Signal bands follow
+// the reference bar's thresholds; a wired box that is not connected keeps a
+// wired-disconnected shape while everything else falls back to offline.
+function wifiIconNameFor(strength) {
+  var s = Number(strength) || 0
+  if (s >= 80) return "status/network-wireless-signal-excellent-symbolic"
+  if (s >= 60) return "status/network-wireless-signal-good-symbolic"
+  if (s >= 40) return "status/network-wireless-signal-ok-symbolic"
+  if (s >= 20) return "status/network-wireless-signal-weak-symbolic"
+  return "status/network-wireless-signal-none-symbolic"
+}
+
+function connectionIconName(kind, signalStrength, hasWiredDevice) {
+  if (kind === "wifi") return wifiIconNameFor(signalStrength)
+  if (kind === "ethernet") return "devices/network-wired-symbolic"
+  if (hasWiredDevice) return "status/network-wired-disconnected-symbolic"
+  return "status/network-wireless-offline-symbolic"
+}
+
 function formatHeaderSpeed(mbps) {
   var v = parseInt(mbps, 10)
   if (!v || v < 0) return ""
@@ -352,6 +371,8 @@ if (typeof module !== "undefined") {
     parseNetworkStatus: parseNetworkStatus,
     wifiIconFor: wifiIconFor,
     connectionIcon: connectionIcon,
+    wifiIconNameFor: wifiIconNameFor,
+    connectionIconName: connectionIconName,
     formatHeaderSpeed: formatHeaderSpeed,
     formatHeaderFreq: formatHeaderFreq,
     headerDetail: headerDetail,
