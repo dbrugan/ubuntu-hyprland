@@ -49,6 +49,17 @@ grep -Fqx 'sudo gtk-update-icon-cache /usr/share/icons/Yaru-dark' \
   fail "first-run refreshes the Yaru-dark icon cache"
 pass "first-run refreshes the Yaru-dark icon cache"
 
+# Default Hyprland active borders use an Ubuntu orange gradient.
+grep -Fqx 'local active_border_color = { colors = { "rgba(e95420ee)", "rgba(f08763ee)" }, angle = 45 }' \
+  "$ROOT/default/hypr/looknfeel.lua" ||
+  fail "default Hyprland active borders use the Ubuntu orange gradient"
+pass "default Hyprland active borders use the Ubuntu orange gradient"
+
+if grep -Eq '33ccffee|00ff99ee' "$ROOT/default/hypr/looknfeel.lua"; then
+  fail "default Hyprland borders do not use the old blue/teal gradient"
+fi
+pass "default Hyprland borders do not use the old blue/teal gradient"
+
 # Both shipped themes must render the template that the dock reads. A theme
 # missing a [dock] token would otherwise leave a literal {{ }} in the rendered
 # shell.toml rather than failing anywhere visible.
