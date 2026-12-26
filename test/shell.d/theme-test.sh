@@ -33,6 +33,22 @@ if ! grep -qx ubuntu-wallpapers "$ROOT/install/ubuntu-base.packages"; then
 fi
 pass "base packages install ubuntu-wallpapers for the official Ubuntu wallpaper"
 
+# First login must select the dark orange Yaru icons and refresh their cache.
+grep -Fqx 'gsettings set org.gnome.desktop.interface icon-theme "Yaru-dark"' \
+  "$ROOT/install/first-run/gnome-theme.sh" ||
+  fail "first-run selects the Yaru-dark orange icon theme"
+pass "first-run selects the Yaru-dark orange icon theme"
+
+if grep -Fq 'Yaru-blue' "$ROOT/install/first-run/gnome-theme.sh"; then
+  fail "first-run does not select the blue Yaru icon theme"
+fi
+pass "first-run does not select the blue Yaru icon theme"
+
+grep -Fqx 'sudo gtk-update-icon-cache /usr/share/icons/Yaru-dark' \
+  "$ROOT/install/first-run/gnome-theme.sh" ||
+  fail "first-run refreshes the Yaru-dark icon cache"
+pass "first-run refreshes the Yaru-dark icon cache"
+
 # Both shipped themes must render the template that the dock reads. A theme
 # missing a [dock] token would otherwise leave a literal {{ }} in the rendered
 # shell.toml rather than failing anywhere visible.
