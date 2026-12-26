@@ -101,10 +101,19 @@ Item {
   readonly property int triggerExtraWidth: Style.space(80)
   readonly property int hideOffset: Style.space(20)
 
+  // First-party services receive the full shell, so the dock can reuse the
+  // shared AppLibrary icon lookup and its filesystem fallback index.
+  readonly property var appLibrary: root.shell && root.shell.appLibrary
+    ? root.shell.appLibrary : null
+
   // Absolute paths, pre-formed URLs, and theme icon names all resolve the way
   // AppLibrary resolves menu icons, so a missing path degrades to the generic
-  // executable icon instead of a blank tile.
+  // executable icon instead of a blank tile. Use the shared implementation
+  // first: Qt's themed lookup misses icons installed after the shell started,
+  // while AppLibrary's icon index finds them on disk and re-evaluates bindings
+  // once the scan completes.
   function iconSource(icon) {
+    if (root.appLibrary) return root.appLibrary.iconSource(icon)
     var value = String(icon || "")
     if (value.length === 0) return Quickshell.iconPath("application-x-executable", true)
     if (value.indexOf("file://") === 0 || value.indexOf("image://") === 0) return value

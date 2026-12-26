@@ -25,6 +25,15 @@ jq -e '.dock.apps | length > 0 and all(.[]; ((.name // "") | length > 0) and ((.
   "$config" >/dev/null || fail "dock config lists named apps with commands"
 pass "dock config lists named apps with commands"
 
+jq -e '.dock.apps | all(.[]; ((.glyph // "") | length > 0) or ((.icon // "") | length > 0))' \
+  "$config" >/dev/null || fail "every dock app has a glyph or an icon"
+pass "every dock app has a glyph or an icon"
+
+grep -qF 'property var appLibrary' "$entry" &&
+  grep -qF 'root.appLibrary.iconSource(icon)' "$entry" ||
+  fail "the dock resolves icons through the shared AppLibrary index"
+pass "the dock resolves icons through the shared AppLibrary index"
+
 launcher_cmd=$(jq -r '.dock.apps | sort_by(.order) | .[0].cmd' "$config")
 [[ $launcher_cmd == "ub menu summon apps" ]] ||
   fail "the first dock entry opens the apps launcher"
