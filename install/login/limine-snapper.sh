@@ -183,9 +183,10 @@ if [[ ! -f $output || $output -ot $vmlinuz || $output -ot $initrd ]]; then
     --output="$output"
 fi
 
-# Publish the new UKI in the boot menu.
-if command -v ubuntu-limine-entries >/dev/null; then
-  ubuntu-limine-entries
+# Publish the new UKI in the boot menu. Use the absolute path because kernel
+# hooks run under run-parts with a PATH that may omit /usr/local/bin.
+if [[ -x /usr/local/bin/ubuntu-limine-entries ]]; then
+  /usr/local/bin/ubuntu-limine-entries
 fi
 HOOK
 
@@ -214,11 +215,13 @@ if [[ ! -f $output || $output -ot $vmlinuz || $output -ot $initrd ]]; then
     --initrd="$initrd" \
     --cmdline="$cmdline" \
     --output="$output"
+fi
 
-  # A UKI created here still needs a menu entry.
-  if command -v ubuntu-limine-entries >/dev/null; then
-    ubuntu-limine-entries
-  fi
+# Reconcile the boot menu on every initramfs update, including repairs where
+# the UKI was already current. Use the absolute path because kernel hooks run
+# under run-parts with a PATH that may omit /usr/local/bin.
+if [[ -x /usr/local/bin/ubuntu-limine-entries ]]; then
+  /usr/local/bin/ubuntu-limine-entries
 fi
 HOOK
 
@@ -245,8 +248,8 @@ esac
 [[ -f $output ]] || exit 0
 rm -f "$output"
 
-if command -v ubuntu-limine-entries >/dev/null; then
-  ubuntu-limine-entries
+if [[ -x /usr/local/bin/ubuntu-limine-entries ]]; then
+  /usr/local/bin/ubuntu-limine-entries
 fi
 HOOK
 
@@ -297,7 +300,7 @@ HOOK
   done
 
   # Every installed kernel should have an entry, not just the running one.
-  sudo ubuntu-limine-entries
+  sudo /usr/local/bin/ubuntu-limine-entries
 fi
 
 # ----------------------------------------------------------------- snapper --

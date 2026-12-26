@@ -18,7 +18,7 @@ sudo cp "$UBUNTU_SHARE/default/limine/limine.conf" "$LIMINE_CONF"
 
 # Rebuild the kernel entries, then let the sync tool re-add the snapshot submenu.
 if ub-cmd-present ubuntu-limine-entries; then
-  sudo ubuntu-limine-entries
+  sudo /usr/local/bin/ubuntu-limine-entries
 fi
 
 if ub-cmd-present limine-snapper-sync; then
