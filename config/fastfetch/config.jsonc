@@ -63,11 +63,10 @@
       "format": "\u001b[90m┌──────────────────────Software──────────────────────┐"
     },
     {
-      "type": "command",
+      "type": "os",
       "key": "\ue900 OS",
-      "keyColor": "blue",
-      "text": "version=$(ub-version); echo \"Ubuntu Hyprland $version\""
-},
+      "keyColor": "blue"
+    },
     {
       "type": "kernel",
       "key": "│ ├",
