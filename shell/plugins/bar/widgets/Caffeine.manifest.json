@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ubuntu.caffeine",
+  "name": "Caffeine",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "One-click keep-awake toggle",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Caffeine.qml"
+  },
+  "barWidget": {
+    "displayName": "Caffeine",
+    "description": "One-click keep-awake toggle",
+    "category": "Status",
+    "allowMultiple": false
+  }
+}
