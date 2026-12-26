@@ -36,8 +36,9 @@ snapper_layout_ok() {
   [[ $(findmnt -n -o FSTYPE "/.snapshots" 2>/dev/null) = "btrfs" ]]
 }
 
-# Find an existing limine.conf so we can preserve its kernel cmdline. Without
-# this we cannot know what root=/cryptdevice= the system was built to boot with.
+# Find an existing limine.conf so we can preserve its kernel cmdline on a
+# first install. Without this we cannot know what root=/cryptdevice= the
+# system was built to boot with.
 limine_config=""
 for candidate in \
   /boot/EFI/ubuntu-limine/limine.conf \
@@ -57,7 +58,17 @@ if [[ -z $limine_config ]]; then
   exit 1
 fi
 
-CMDLINE=$(grep -m1 "^[[:space:]]*cmdline:" "$limine_config" | sed 's/^[[:space:]]*cmdline:[[:space:]]*//')
+# Reuse the base cmdline captured in /etc/default/limine on reruns. Reading the
+# generated limine.conf back would also pick up the default options appended
+# below, duplicating them on every run. Fall back to limine.conf on a first
+# install, when /etc/default/limine does not exist yet.
+CMDLINE=""
+if [[ -f /etc/default/limine ]]; then
+  CMDLINE=$(sed -n 's/^KERNEL_CMDLINE\[default\]+="\(.*\)"$/\1/p' /etc/default/limine | head -n1)
+fi
+if [[ -z $CMDLINE ]]; then
+  CMDLINE=$(grep -m1 "^[[:space:]]*cmdline:" "$limine_config" | sed 's/^[[:space:]]*cmdline:[[:space:]]*//')
+fi
 
 # ---------------------------------------------------------------- initramfs --
 # Upstream writes /etc/mkinitcpio.conf.d/omarchy_hooks.conf to get plymouth,
