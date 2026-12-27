@@ -76,20 +76,6 @@ BarWidget {
     function onRawEvent(event) { Hyprland.refreshWorkspaces() }
   }
 
-  // Hover backdrop. The dots are plain shapes rather than WidgetButtons, so
-  // the widget paints its own hover affordance over the whole strip.
-  Rectangle {
-    anchors.fill: parent
-    radius: Math.min(width, height) / 2
-    color: hover.hovered ? Style.hoverFillFor(root.dotColor, Color.accent) : "transparent"
-
-    Behavior on color {
-      ColorAnimation { duration: 140; easing.type: Easing.OutCubic }
-    }
-  }
-
-  HoverHandler { id: hover }
-
   // Wheel-only overlay, topmost so the strip scrolls workspaces from anywhere
   // over it. Qt.NoButton keeps it out of the way of the dots' clicks and the
   // bar's module drag.

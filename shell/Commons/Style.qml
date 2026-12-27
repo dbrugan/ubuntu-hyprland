@@ -293,10 +293,14 @@ QtObject {
     return (isFinite(n) && n > 0) ? Math.round(n) : fallback
   }
 
-  function barToken(key, fallback) {
+  function rawBarToken(key, fallback) {
     var v = barOverrides[key]
     var n = Number(v)
-    var base = (isFinite(n) && n > 0) ? n : fallback
+    return (isFinite(n) && n > 0) ? n : fallback
+  }
+
+  function barToken(key, fallback) {
+    var base = rawBarToken(key, fallback)
     if (barScaleWithFont) base *= fontScale
     return Math.max(1, Math.round(base))
   }
@@ -341,10 +345,16 @@ QtObject {
   readonly property QtObject bar: QtObject {
     readonly property int sizeHorizontal: root.barToken("size-horizontal", 26)
     readonly property int sizeVertical:   root.barToken("size-vertical",   28)
-    readonly property int iconSlot:       root.barToken("icon-slot",       27)
-    readonly property int iconCanvas:     root.barToken("icon-canvas",     16)
+    readonly property int radius:         root.rawBarToken("radius",        999)
+    readonly property int inset:          root.rawBarToken("inset",         3)
+    readonly property int horizontalPadding: root.rawBarToken("horizontal-padding", 12)
+    readonly property int iconSlot:       root.barToken("icon-slot",
+      root.rawBarToken("icon-size", 16) + root.rawBarToken("horizontal-padding", 12) * 2)
+    readonly property int iconSize:       root.barToken("icon-size",       16)
+    readonly property int iconCanvas:     iconSize
     readonly property int iconFont:       root.barToken("icon-font",       13)
     readonly property int statusSlot:     root.barToken("status-slot",     21)
+    readonly property int transitionDuration: root.barToken("transition-duration", 150)
   }
 
   function refresh() {
@@ -405,7 +415,10 @@ QtObject {
       } else if (section === "bar") {
         if (key === "scale-with-font") {
           nextBarScaleWithFont = boolToken(raw, nextBarScaleWithFont)
-        } else if (key === "size-horizontal" || key === "size-vertical") {
+        } else if (key === "size-horizontal" || key === "size-vertical" ||
+                   key === "radius" || key === "inset" ||
+                   key === "horizontal-padding" || key === "icon-size" ||
+                   key === "transition-duration") {
           var b = parseInt(raw, 10)
           if (isFinite(b)) barOut[key] = b
         }

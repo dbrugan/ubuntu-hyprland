@@ -11,7 +11,7 @@ Item {
   property color foreground: bar ? bar.barForeground : Color.foreground
   property color activeColor: bar ? bar.urgent : Color.urgent
   property bool active: false
-  property real horizontalMargin: 8.5
+  property real horizontalMargin: Style.bar.horizontalPadding
   property real verticalPadding: 6
   property real fixedWidth: -1
   property real fixedHeight: -1

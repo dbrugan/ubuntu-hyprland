@@ -1825,6 +1825,20 @@ Item {
 
     HoverHandler { id: moduleHover }
 
+    Rectangle {
+      id: panelButtonSurface
+      anchors.fill: parent
+      anchors.margins: Style.space(Style.bar.inset)
+      radius: Math.min(Style.space(Style.bar.radius), height / 2)
+      color: modulePointer.pressed || slot.panelOpen ? Color.bar.pressed
+        : (slot.hovered ? Color.bar.hover : "transparent")
+      z: -1
+
+      Behavior on color {
+        ColorAnimation { duration: Style.bar.transitionDuration }
+      }
+    }
+
     BorderSurface {
       visible: slot.dragSource
       anchors.fill: parent

@@ -87,6 +87,17 @@ for theme_dir in "$ROOT"/themes/*/; do
 
   rendered="$render_root/$theme/shell.toml"
   grep -q '^\[dock\]$' "$rendered" || fail "rendered shell.toml has a [dock] section: $theme"
+  grep -Eq '^background[[:space:]]*=[[:space:]]*"#000000"$' "$rendered" ||
+    fail "rendered bar uses the reference black panel: $theme"
+  grep -Eq '^text[[:space:]]*=[[:space:]]*"#ffffff"$' "$rendered" ||
+    fail "rendered bar uses the reference white foreground: $theme"
+  grep -Eq '^size-horizontal[[:space:]]*=[[:space:]]*29$' "$rendered" ||
+    fail "rendered bar uses the reference 29px height: $theme"
+  grep -Eq '^hover-alpha[[:space:]]*=[[:space:]]*0\.17$' "$rendered" ||
+    fail "rendered bar uses the reference hover opacity: $theme"
+  grep -Eq '^pressed-alpha[[:space:]]*=[[:space:]]*0\.28$' "$rendered" ||
+    fail "rendered bar uses the reference pressed opacity: $theme"
+  pass "rendered bar carries the reference panel colors and states: $theme"
   if grep -q '{{' "$rendered"; then
     printf 'Unresolved template tokens in %s:\n' "$rendered" >&2
     grep -n '{{' "$rendered" >&2

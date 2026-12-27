@@ -4,17 +4,27 @@
 
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
-background       = "{{ background }}"
+background       = "#000000"
 background-alpha = 1.0
-text             = "{{ foreground }}"
+text             = "#ffffff"
 # Modules calling attention to themselves (recording, voxtype, alerts, updates)
 active           = "{{ red }}"
+# GNOME Shell panel button states from the reference quickshell theme.
+hover            = "#ffffff"
+hover-alpha      = 0.17
+pressed          = "#ffffff"
+pressed-alpha    = 0.28
 # Cross-axis size at font base-size 12. size-horizontal is the height of
 # top/bottom bars; size-vertical is the width of left/right bars. With
 # scale-with-font enabled, these grow/shrink with [font] base-size.
 scale-with-font  = true
-size-horizontal  = 26
+size-horizontal  = 29
 size-vertical    = 28
+radius           = 999
+inset            = 3
+horizontal-padding = 12
+icon-size        = 16
+transition-duration = 150
 
 [dock]
 # Floating app dock. `light_background`/`bright_background` are the palette's
