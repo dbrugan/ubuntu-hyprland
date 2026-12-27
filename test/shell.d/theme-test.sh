@@ -66,7 +66,9 @@ pass "default Hyprland borders do not use the old blue/teal gradient"
 render_root=$(mktemp -d)
 seed_home=$(mktemp -d)
 stub_bin=$(mktemp -d)
-trap 'rm -rf "$render_root" "$seed_home" "$stub_bin"' EXIT
+refresh_home=""
+refresh_home_custom=""
+trap 'rm -rf "$render_root" "$seed_home" "$stub_bin"; [[ -z $refresh_home ]] || rm -rf "$refresh_home"; [[ -z $refresh_home_custom ]] || rm -rf "$refresh_home_custom"' EXIT
 
 UBUNTU_PATH="$ROOT"
 # shellcheck disable=SC1091
@@ -105,6 +107,65 @@ for theme_dir in "$ROOT"/themes/*/; do
   fi
   pass "rendered shell.toml has a themed [dock] section: $theme"
 done
+
+# Re-running the config stage refreshes generated shell.toml in the active
+# theme, but does not touch theme-owned shell.toml or the user override file.
+refresh_home=$(mktemp -d)
+refresh_home_custom=$(mktemp -d)
+ipc_capture="$render_root/theme-refresh-ipc.txt"
+mkdir -p "$refresh_home/.config/ubuntu/current/theme"
+cp "$ROOT/themes/tokyo-night/colors.toml" "$refresh_home/.config/ubuntu/current/theme/colors.toml"
+printf 'tokyo-night\n' >"$refresh_home/.config/ubuntu/current/theme.name"
+printf '# old generated theme\n[bar]\nbackground = "#222222"\n' \
+  >"$refresh_home/.config/ubuntu/current/theme/shell.toml"
+mkdir -p "$refresh_home/.config/ubuntu"
+printf '[bar]\nbackground = "#123456"\n' >"$refresh_home/.config/ubuntu/shell.toml"
+cp "$refresh_home/.config/ubuntu/shell.toml" "$render_root/user-shell.toml"
+cat >"$stub_bin/ub-shell" <<'EOF'
+#!/bin/bash
+printf '%s\n' "$@" >"$UBUNTU_TEST_CAPTURE"
+EOF
+chmod +x "$stub_bin/ub-shell"
+
+PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$refresh_home" UBUNTU_PATH="$ROOT" \
+  UBUNTU_TEST_CAPTURE="$ipc_capture" bash -c 'source "$1"' _ \
+    "$ROOT/install/config/refresh-shell-theme.sh" ||
+  fail "config refresh updates the active generated shell theme"
+grep -Eq '^background[[:space:]]*=[[:space:]]*"#000000"$' \
+  "$refresh_home/.config/ubuntu/current/theme/shell.toml" ||
+  fail "config refresh replaces stale generated bar background with black"
+pass "config refresh replaces stale generated bar background with black"
+cmp -s "$render_root/user-shell.toml" "$refresh_home/.config/ubuntu/shell.toml" ||
+  fail "config refresh preserves the user shell.toml override"
+pass "config refresh preserves the user shell.toml override"
+mapfile -t refresh_ipc_args <"$ipc_capture"
+[[ ${refresh_ipc_args[2]:-} == applyTheme && -n ${refresh_ipc_args[4]:-} ]] ||
+  fail "config refresh applies the generated theme to the running shell"
+printf '%s' "${refresh_ipc_args[4]}" | base64 -d >"$render_root/applied-shell.toml" ||
+  fail "config refresh sends a decodable shell.toml payload"
+grep -Eq '^background[[:space:]]*=[[:space:]]*"#000000"$' "$render_root/applied-shell.toml" ||
+  fail "live shell payload has the refreshed black bar"
+pass "config refresh applies the refreshed black bar to a running shell"
+
+mkdir -p "$refresh_home_custom/.config/ubuntu/current/theme" \
+  "$refresh_home_custom/.config/ubuntu/themes/tokyo-night"
+printf 'tokyo-night\n' >"$refresh_home_custom/.config/ubuntu/current/theme.name"
+printf '[bar]\nbackground = "#654321"\n' \
+  >"$refresh_home_custom/.config/ubuntu/themes/tokyo-night/shell.toml"
+cp "$refresh_home_custom/.config/ubuntu/themes/tokyo-night/shell.toml" \
+  "$refresh_home_custom/.config/ubuntu/current/theme/shell.toml"
+PATH="$stub_bin:$ROOT/bin:$PATH" HOME="$refresh_home_custom" UBUNTU_PATH="$ROOT" \
+  UBUNTU_TEST_CAPTURE="$ipc_capture" bash -c 'source "$1"' _ \
+    "$ROOT/install/config/refresh-shell-theme.sh" ||
+  fail "config refresh leaves theme-owned shell.toml alone"
+cmp -s "$refresh_home_custom/.config/ubuntu/themes/tokyo-night/shell.toml" \
+  "$refresh_home_custom/.config/ubuntu/current/theme/shell.toml" ||
+  fail "config refresh preserves theme-owned shell.toml"
+pass "config refresh preserves theme-owned shell.toml"
+
+grep -Fqx 'run_logged $UBUNTU_INSTALL/config/refresh-shell-theme.sh' "$ROOT/install/config/all.sh" ||
+  fail "config install refreshes the active generated shell theme"
+pass "config install refreshes the active generated shell theme"
 
 # The installer must set the shell's background link before boot.sh returns,
 # not defer it to first login. Stub ub-shell so the test never talks to a live

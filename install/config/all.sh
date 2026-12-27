@@ -1,4 +1,5 @@
 run_logged $UBUNTU_INSTALL/config/config.sh
+run_logged $UBUNTU_INSTALL/config/refresh-shell-theme.sh
 run_logged $UBUNTU_INSTALL/config/wallpaper.sh
 run_logged $UBUNTU_INSTALL/config/branding.sh
 run_logged $UBUNTU_INSTALL/config/git.sh
