@@ -69,3 +69,12 @@ pass "session panel plugin exists"
 grep -q 'ubuntu.caffeine' "$ROOT/shell/shell.qml" || fail "builtin fallback includes caffeine"
 grep -q 'ubuntu.notifications' "$ROOT/shell/shell.qml" || fail "builtin fallback includes notifications"
 pass "builtin fallback carries the new bar widgets"
+
+# YaruIcon uses Qt 5 compatibility graphical effects for its SVG tint mask.
+grep -q '^import Qt5Compat.GraphicalEffects$' "$ROOT/shell/Ui/YaruIcon.qml" ||
+  fail "YaruIcon imports Qt5Compat graphical effects"
+pass "YaruIcon imports Qt5Compat graphical effects"
+
+grep -Fxq 'qml6-module-qt5compat-graphicaleffects' "$ROOT/install/ubuntu-base.packages" ||
+  fail "base packages include Qt5Compat graphical effects for YaruIcon"
+pass "base packages include Qt5Compat graphical effects for YaruIcon"

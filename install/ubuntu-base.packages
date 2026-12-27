@@ -84,6 +84,7 @@ python3
 python3-gi
 python3-nautilus
 qalc
+qml6-module-qt5compat-graphicaleffects
 qtwayland5
 ripgrep
 ruby
