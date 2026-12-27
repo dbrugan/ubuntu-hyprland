@@ -65,6 +65,23 @@ pass "notifications bar widget exists"
   fail "session panel manifest exists"
 pass "session panel plugin exists"
 
+grep -q '^import QtQuick.Layouts$' "$ROOT/shell/plugins/panels/session/Panel.qml" ||
+  fail "session panel imports QtQuick.Layouts for its session rows"
+grep -q 'RowLayout {' "$ROOT/shell/plugins/panels/session/Panel.qml" ||
+  fail "session panel uses a RowLayout for its flexible row spacer"
+grep -q 'implicitWidth: button.implicitWidth' "$ROOT/shell/plugins/panels/session/Panel.qml" ||
+  fail "session bar widget reports its button width"
+grep -q 'implicitHeight: button.implicitHeight' "$ROOT/shell/plugins/panels/session/Panel.qml" ||
+  fail "session bar widget reports its button height"
+pass "session panel imports QtQuick.Layouts for its session rows"
+
+grep -q 'onHoveredChanged:' "$ROOT/shell/plugins/panels/session/Panel.qml" ||
+  fail "session panel uses a supported HoverHandler signal"
+if grep -Eq 'on(Entered|Exited):' "$ROOT/shell/plugins/panels/session/Panel.qml"; then
+  fail "session panel does not use unsupported HoverHandler signals"
+fi
+pass "session panel uses a supported HoverHandler signal"
+
 # The builtin fallback mirrors the default layout closely enough to boot.
 grep -q 'ubuntu.caffeine' "$ROOT/shell/shell.qml" || fail "builtin fallback includes caffeine"
 grep -q 'ubuntu.notifications' "$ROOT/shell/shell.qml" || fail "builtin fallback includes notifications"

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import qs.Ui
 import qs.Commons
@@ -15,6 +16,9 @@ Panel {
   function run(command) {
     root.bar.run(command)
   }
+
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
   BarIconButton {
     id: button
@@ -84,11 +88,10 @@ Panel {
           anchors.right: parent.right
           anchors.top: parent.top
           anchors.bottom: parent.bottom
-          Layout.leftMargin: Style.spacing.controlPaddingX
-          Layout.rightMargin: Style.spacing.controlPaddingX
-          Layout.topMargin: Style.spacing.controlPaddingY
-          Layout.bottomMargin: Style.spacing.controlPaddingY
-          spacing: Style.spacing.controlGap
+          anchors.leftMargin: Style.spacing.controlPaddingX
+          anchors.rightMargin: Style.spacing.controlPaddingX
+          anchors.topMargin: Style.spacing.controlPaddingY
+          anchors.bottomMargin: Style.spacing.controlPaddingY
 
           Text {
             text: "Session"
@@ -167,19 +170,18 @@ Panel {
 
     Behavior on color { ColorAnimation { duration: 60 } }
 
-    Row {
+    RowLayout {
       id: row
       anchors.fill: parent
       anchors.leftMargin: Style.spacing.controlPaddingX
       anchors.rightMargin: Style.spacing.controlPaddingX
-      anchors.verticalCenter: parent.verticalCenter
       spacing: Style.spacing.controlGap
 
       YaruIcon {
         name: sessionRow.iconName
         size: sessionRow.size
         color: sessionRow.active ? Color.accent : root.barForeground
-        anchors.verticalCenter: parent.verticalCenter
+        Layout.alignment: Qt.AlignVCenter
       }
 
       Text {
@@ -187,7 +189,7 @@ Panel {
         color: sessionRow.active ? Color.accent : root.barForeground
         font.family: root.bar.fontFamily
         font.pixelSize: Style.font.body
-        anchors.verticalCenter: parent.verticalCenter
+        Layout.alignment: Qt.AlignVCenter
       }
 
       Item { Layout.fillWidth: true }
@@ -198,13 +200,20 @@ Panel {
         color: sessionRow.active ? Color.accent : Qt.darker(root.barForeground, 1.4)
         font.family: root.bar.fontFamily
         font.pixelSize: Style.font.caption
-        anchors.verticalCenter: parent.verticalCenter
+        Layout.alignment: Qt.AlignVCenter
       }
     }
 
     HoverHandler {
-      onEntered: { sessionRow.hovered = true; root.cursorActive = true; root.selectedIndex = sessionRow.index }
-      onExited: { sessionRow.hovered = false; root.cursorActive = false }
+      onHoveredChanged: {
+        sessionRow.hovered = hovered
+        if (hovered) {
+          root.cursorActive = true
+          root.selectedIndex = sessionRow.index
+        } else {
+          root.cursorActive = false
+        }
+      }
     }
 
     MouseArea {
