@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ubuntu.session",
+  "name": "Session",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Lock, logout, reboot, and shutdown",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Session",
+    "description": "Lock, logout, reboot, and shutdown",
+    "category": "System",
+    "allowMultiple": false
+  }
+}
