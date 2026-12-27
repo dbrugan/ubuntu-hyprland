@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Ui
 
 // The button. One component for every clickable thing in the kit.
 // States compose independently and are applied in priority order:
