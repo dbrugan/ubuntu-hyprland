@@ -38,8 +38,12 @@ Example `shell.json` (bar subtree only shown):
         { "id": "ubuntu.clock", "format": "HH:mm" }
       ],
       "right": [
+        { "id": "ubuntu.tray" },
+        { "id": "ubuntu.caffeine" },
+        { "id": "ubuntu.notifications" },
         { "id": "ubuntu.audio" },
-        { "id": "ubuntu.power" }
+        { "id": "ubuntu.network" },
+        { "id": "ubuntu.session" }
       ]
     }
   }
@@ -55,7 +59,7 @@ Example `shell.json` (bar subtree only shown):
 | Name | What it does | Interactions |
 |---|---|---|
 | `omarchy.menu` | Omarchy menu launcher | left = menu · right = terminal |
-| `omarchy.workspaces` | Hyprland workspace switcher | left = focus workspace |
+| `ubuntu.workspaces` | GNOME-style dynamic workspace dots — one dot per live workspace, focused dot stretches to a pill, click to focus, scroll to step | left = focus workspace · scroll = next/previous |
 | `omarchy.clock` | Date/time label + popup with a month grid, ISO week numbers, and month stepping | left = popup · right = cycle label format · middle = timezone selector |
 | `omarchy.media` | MPRIS now-playing — scrolling track + artist, cover-art popup | left = play/pause · middle = next · scroll = prev/next · right = popup |
 | `omarchy.indicators` | Manual state indicators | left = indicator action |
@@ -64,8 +68,11 @@ Example `shell.json` (bar subtree only shown):
 | `omarchy.weather` | Weather icon + popup with forecast | left = popup · right = full notification |
 | `omarchy.microphone` | Mic icon + scroll volume | left = mute toggle · middle = audio panel · scroll = source volume |
 
-| `omarchy.audio` | Volume icon + popup with master slider, output-device picker, per-app mixer | left = popup · right = mute · middle = popup · scroll = volume |
-| `omarchy.network` | Wi-Fi/Ethernet icon + popup with Wi-Fi scan, signal, connect, DNS provider selection | left = popup |
+| `ubuntu.audio` | Volume icon (Yaru) + popup with master slider, output-device picker, per-app mixer | left = popup · right = mute · middle = popup · scroll = volume |
+| `ubuntu.network` | Wi-Fi/Ethernet icon (Yaru) + popup with Wi-Fi scan, signal, connect, DNS provider selection | left = popup |
+| `ubuntu.caffeine` | Keep-awake toggle with Yaru on/off icon | left = toggle stay-awake |
+| `ubuntu.notifications` | Notification bell with unread badge; opens the notification center, right-click toggles DND | left = center · right = DND |
+| `ubuntu.session` | Lock, log out, reboot, shut down via the existing ub-system-* commands | left = session menu |
 | `omarchy.tailscale` | Tailscale status, connection switcher, machine browser, and copy actions | left = popup · right = toggle · middle = refresh |
 | `omarchy.agents` | AI coding agent limits with pace, today, last week, and all-time model breakdown | left = panel · right = launch agent · middle = next subscription |
 | `omarchy.power` | Battery/AC icon + popup with battery stats, power profiles, and system info | left = popup · right = toggle percentage |

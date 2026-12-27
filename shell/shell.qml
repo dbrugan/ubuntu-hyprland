@@ -47,7 +47,7 @@ ShellRoot {
       layout: {
         left: [{ id: "ubuntu.menu" }, { id: "ubuntu.workspaces" }],
         center: [{ id: "ubuntu.clock", format: "dddd HH:mm" }],
-        right: [{ id: "ubuntu.audio" }]
+        right: [{ id: "ubuntu.tray" }, { id: "ubuntu.caffeine" }, { id: "ubuntu.notifications" }, { id: "ubuntu.audio" }]
       }
     },
     plugins: []

@@ -324,7 +324,7 @@ are the only substantive deviations. Everything else stays byte-comparable with
 - Only the core plugin set is carried: `bar`, `menu`, `notifications`, `osd`,
   `lock`, `polkit`, `background`, `dock`,
   `services/{battery,idle,media,nightlight}`, and panels `audio`, `bluetooth`,
-  `clock`, `monitor`, `network`, `power`.
+  `clock`, `monitor`, `network`, `power`, `session`.
   Deferred: `agents`, `clipboard`, `dev-gallery`, `emojis`, `image-picker`,
   `reminders`, and panels `disk-speedtest`, `dropbox`, `speedtest`, `tailscale`,
   `weather`, `wifiqr`. `config/ubuntu/shell.json` is trimmed to match.

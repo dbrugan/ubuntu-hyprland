@@ -75,19 +75,19 @@
           "id": "ubuntu.tray"
         },
         {
-          "id": "ubuntu.bluetooth"
+          "id": "ubuntu.caffeine"
         },
         {
-          "id": "ubuntu.network"
+          "id": "ubuntu.notifications"
         },
         {
           "id": "ubuntu.audio"
         },
         {
-          "id": "ubuntu.monitor"
+          "id": "ubuntu.network"
         },
         {
-          "id": "ubuntu.power"
+          "id": "ubuntu.session"
         }
       ]
     }
