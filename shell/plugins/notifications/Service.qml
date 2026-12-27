@@ -83,8 +83,47 @@ Item {
     persisted.doNotDisturb = !!value
   }
 
-  // popupModel feeds the on-screen toast stack — the only model the service
-  // keeps. Everything a toast leaves behind lives on disk under historyDir.
+  // ---------------------------------------------------- center + unread
+  //
+  // The bell bar widget (BarWidget.qml) and the notification center
+  // (components/NotificationCenter.qml) read this state. `unread` counts the
+  // notifications that arrived while the center was closed, including the
+  // ones DND silenced straight into history; the shell's own action toasts
+  // (see isEphemeral) never touch it, so toggling shell features does not
+  // ring the bell. Opening the center clears it.
+  property int unread: 0
+  property bool centerOpen: false
+
+  function setCenterOpen(value) {
+    var open = !!value
+    if (service.centerOpen === open) return
+    service.centerOpen = open
+    if (open) {
+      service.unread = 0
+      service.refreshCenterHistory()
+    }
+  }
+
+  function toggleCenter() {
+    service.setCenterOpen(!service.centerOpen)
+  }
+
+  // Rows for the center's list: a read-only snapshot of the history
+  // directory, refreshed while the center is open. The disk directory
+  // remains the source of truth.
+  property alias historyModel: historyModel
+  ListModel { id: historyModel }
+
+  readonly property bool hasHistory: historyModel.count > 0
+
+  function refreshCenterHistory() {
+    if (!service.centerOpen) return
+    queueHistoryRead("center")
+  }
+
+  // popupModel feeds the on-screen toast stack. Everything a toast leaves
+  // behind lives on disk under historyDir, and historyModel is the in-memory
+  // snapshot of that directory the center lists.
   //
   // Aliased as a property so consumers outside this Item's id scope can bind
   // to it. QML ids aren't visible to external consumers without the alias.
@@ -174,6 +213,11 @@ Item {
     // DND bypass rules: chat apps abuse urgency=critical to force
     // visibility, so critical alone isn't enough — we also require the
     // sender to be CLI-style. See shouldBypassDnd().
+    //
+    // The bell counts everything a real sender produced while the center was
+    // closed — shown or silenced — but not the ephemeral toasts, which never
+    // reach history either.
+    if (!isEphemeral(notification) && !service.centerOpen) service.unread++
     if (service.doNotDisturb && !shouldBypassDnd(notification)) {
       // The toast never shows, so the only record a silenced notification
       // can leave is a history entry. Write it straight into history —
@@ -449,8 +493,12 @@ Item {
     runNextPopupFileJob()
   }
 
-  function enqueueHistoryRead() {
-    popupFileQueue = popupFileQueue.concat([{ read: true }])
+  // A queued history read, tagged with the consumer its result feeds:
+  // "replay" re-shows archived rows as toasts (showRecentHistory), "center"
+  // loads them into historyModel. The mode rides the job rather than living
+  // on the service, so a replay queued behind a center read still replays.
+  function queueHistoryRead(mode) {
+    popupFileQueue = popupFileQueue.concat([{ read: true, mode: mode || "replay" }])
     runNextPopupFileJob()
   }
 
@@ -462,7 +510,7 @@ Item {
     popupFileQueue = popupFileQueue.slice(1)
 
     if (job.read) {
-      startHistoryRead()
+      startHistoryRead(job.mode)
       return
     }
 
@@ -553,7 +601,8 @@ Item {
       String(historyLimit),
       NotificationLogic.popupFileName(row),
       popupStateDir,
-      imagesDir])
+      imagesDir],
+      function() { service.afterHistoryChange() })
   }
 
   // Record a notification that never made it to the screen (DND silenced it),
@@ -586,7 +635,10 @@ Item {
       imagesDir]
     for (var i = 0; i < persistable.copies.length; i++)
       command.push(persistable.copies[i].from, persistable.copies[i].to)
-    enqueuePopupFileJob(command, done)
+    enqueuePopupFileJob(command, function() {
+      service.afterHistoryChange()
+      if (done) done()
+    })
   }
 
   function clearHistory() {
@@ -595,7 +647,46 @@ Item {
       "  [[ -e $f ]] || continue\n" +
       "  stale=\"${f##*/}\"\n" +
       "  rm -f \"$f\" \"$2/${stale%.json}\"-*\n" +
-      "done", "--", historyDir, imagesDir])
+      "done", "--", historyDir, imagesDir],
+      function() { service.afterHistoryChange() })
+  }
+
+  // Every job that mutates the history directory lands here once it has run,
+  // so an open center re-reads what it is showing. Queued through the same
+  // serialized pipeline, the refresh sees the mutation, not the state before
+  // it.
+  function afterHistoryChange() {
+    if (service.centerOpen) service.refreshCenterHistory()
+  }
+
+  // Remove one archived entry (the center's card close). The row leaves the
+  // model immediately; the file removal rides the serialized queue like every
+  // other history write.
+  function dismissHistoryEntry(entry) {
+    if (!entry) return
+    enqueuePopupFileJob(["bash", "-c",
+      "rm -f \"$1/$2.json\" \"$3/$2\"-*", "--",
+      historyDir,
+      NotificationLogic.imageStem(entry),
+      imagesDir])
+    for (var i = historyModel.count - 1; i >= 0; i--) {
+      var row = historyModel.get(i)
+      if (row && row.timestamp === entry.timestamp && row.originalId === entry.originalId)
+        historyModel.remove(i)
+    }
+  }
+
+  // A history card's click action. Persisted toasts keep their click action
+  // as argv data (see execArgvFromHints), so an archived card is still
+  // clickable; rows without one fall back to focusing the sender.
+  function invokeHistoryDefault(entry) {
+    if (!entry) return
+    var argv = NotificationLogic.parseExecArgv(entry.execArgv)
+    if (argv) {
+      Util.execArgv(argv)
+      return
+    }
+    focusApp(entry)
   }
 
   // A restart can kill a queued job between its cp and its JSON write,
@@ -620,7 +711,7 @@ Item {
     onExited: service.runNextPopupFileJob()
     stdout: StdioCollector {
       waitForEnd: true
-      onStreamFinished: service.replayHistory(text)
+      onStreamFinished: service.handleHistoryRead(text)
     }
   }
 
@@ -633,6 +724,9 @@ Item {
   // showHistory while one is still waiting its turn doesn't queue another.
   property bool historyReadQueued: false
 
+  // Which consumer the read currently in flight feeds; see queueHistoryRead.
+  property string historyReadMode: "replay"
+
   // Re-show what's in historyDir as toasts. The read goes through the file
   // queue and its own subprocess, so the replay lands in replayHistory once
   // the work queued ahead of it has finished.
@@ -640,15 +734,33 @@ Item {
     if (readHistoryProc.running || service.historyReadQueued) return "ok"
     service.replayCarryOver = liveRowsForReplay()
     service.historyReadQueued = true
-    enqueueHistoryRead()
+    queueHistoryRead("replay")
     return "ok"
   }
 
-  function startHistoryRead() {
-    service.historyReadQueued = false
+  function startHistoryRead(mode) {
+    service.historyReadMode = mode === "center" ? "center" : "replay"
+    if (mode !== "center") service.historyReadQueued = false
     readHistoryProc.command = ["bash", "-c",
       "awk 1 \"$1\"/*.json 2>/dev/null || true", "--", historyDir]
     readHistoryProc.running = true
+  }
+
+  function handleHistoryRead(raw) {
+    if (service.historyReadMode === "center") service.fillCenterHistory(raw)
+    else service.replayHistory(raw)
+  }
+
+  // Snapshot the history directory into historyModel, newest on top. The
+  // rows are normalized through historyEntry so every row carries the same
+  // roles regardless of what the archived file happened to persist
+  // (restored popups can carry a deadline key the plain rows lack).
+  function fillCenterHistory(raw) {
+    var rows = NotificationLogic.parsePopupFiles(raw, NotificationUrgency.Normal)
+    historyModel.clear()
+    for (var i = 0; i < rows.length; i++) {
+      historyModel.append(NotificationLogic.historyEntry(rows[i], NotificationUrgency.Normal))
+    }
   }
 
   // Copy the on-screen rows out of the model. The placeholder from an earlier
@@ -886,6 +998,23 @@ Item {
       return service.showRecentHistory()
     }
 
+    // Toggle the notification center (the bell bar widget's panel).
+    function center(): string {
+      service.toggleCenter()
+      return service.centerOpen ? "open" : "closed"
+    }
+
+    function setCenter(value: string): string {
+      var v = String(value || "").toLowerCase()
+      var open = v === "true" || v === "1" || v === "on" || v === "yes"
+      service.setCenterOpen(open)
+      return service.centerOpen ? "open" : "closed"
+    }
+
+    function unreadCount(): int {
+      return service.unread
+    }
+
     // `clear` forgets the recorded history; the toasts on screen stay put.
     function clear(): string {
       service.clearHistory()
@@ -1062,6 +1191,24 @@ Item {
           }
         }
       }
+    }
+  }
+
+  // -------------------------------------------------------------- center UI
+  //
+  // The notification center: one window per output, shown while the bell's
+  // center state is open. Like toasts it renders as an overlay with input
+  // only over the card, so the rest of the surface never eats clicks meant
+  // for the desktop or the bar.
+
+  Variants {
+    model: Quickshell.screens
+
+    NotificationCenter {
+      required property var modelData
+
+      screen: modelData
+      service: service
     }
   }
 }
